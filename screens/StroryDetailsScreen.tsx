@@ -10,608 +10,418 @@ import {
   TouchableOpacity,
   Dimensions,
   Share,
+  Image,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 import { RouteProp, useRoute, useNavigation } from '@react-navigation/native';
 import { RootStackParamList } from '../navigation/AppNavigator';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 import { Story } from '../types/story';
 
 type Route = RouteProp<RootStackParamList, 'StoryDetail'>;
-
 const { width, height } = Dimensions.get('window');
 
-// Mock story data - in real app, fetch by ID
-const mockStories: { [key: string]: Story & { fullContent: string; chapters: string[] } } = {
+const C = {
+  bg: '#F5F0E8',
+  surface: '#FFFDF8',
+  orange: '#F07830',
+  orangeLight: '#F89560',
+  orangePale: '#FEE8D8',
+  text: '#1C1410',
+  textMed: '#6B5744',
+  textLight: '#A8917E',
+  purple: '#9B6EC8',
+  blue: '#4A8EC2',
+  yellow: '#E8B830',
+  shadow: 'rgba(180,120,60,0.22)',
+};
+
+const IMGS = {
+  bunny:   'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=600&h=500&fit=crop',
+  lion:    'https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=600&h=500&fit=crop',
+  dolphin: 'https://images.unsplash.com/photo-1607153333879-c174d265f1d2?w=600&h=500&fit=crop',
+  moon:    'https://images.unsplash.com/photo-1532693322450-2cb5c511067d?w=600&h=500&fit=crop',
+};
+
+type FullStory = Story & {
+  fullContent: string;
+  chapters: string[];
+  illustration: string;
+  cardBg: string[];
+  accentColor: string;
+};
+
+const mockStories: Record<string, FullStory> = {
   '1': {
-    id: '1',
-    title: 'Moonlit Hut',
-    description: 'She hid in a hut for days—then a full moon came and everything changed.',
-    coverImage: 'https://placekitten.com/800/1200',
-    author: 'Sora',
-    rating: 4.8,
-    tags: ['Mystery', 'Fantasy'],
-    readTime: '12 min',
-    isNew: true,
-    fullContent: `The old wooden hut creaked under the weight of another sleepless night. Sarah pressed her back against the cold wall, listening to the forest sounds that had become her lullaby over the past three days.
-
-She hadn't meant to stay this long. The plan was simple: a quick overnight camping trip to clear her head after the breakup. But something about this place held her captive—not fear, but a strange sense of belonging she couldn't explain.
-
-The moon hung low tonight, fuller than she'd ever seen it. Its silver light poured through the single window, painting everything in ethereal hues. That's when she first heard it—a melody so beautiful it made her heart ache.
-
-Following the sound, she stepped outside into the moonlit clearing. The music seemed to come from everywhere and nowhere, weaving through the trees like visible silk. As she walked deeper into the forest, the world began to change around her.
-
-Flowers that had been closed in daylight now bloomed in spectacular displays of bioluminescence. Trees swayed to rhythms only they could hear. And there, in the center of it all, stood a figure she recognized from her dreams but had never seen in waking life.
-
-"You've been waiting," the figure said, voice like wind chimes in a gentle breeze.
-
-Sarah nodded, though she didn't understand why. "I have."
-
-"The full moon comes only once a month. But for those who truly listen, it calls every night." The figure extended a hand that seemed to be made of moonlight itself. "Will you dance with the night?"
-
-As Sarah reached out to take that luminous hand, she understood that her life was about to change forever. The hut had been her cocoon, and tonight, under the full moon's blessing, she would finally emerge.`,
-    chapters: [
-      'The Hiding',
-      'Sleepless Nights',
-      'The Full Moon Rises',
-      'Songs in Silver',
-      'The Dancing Night',
-      'Transformation'
-    ],
+    id: '1', title: 'Daisy the Dancing Dolphin',
+    description: 'Daisy was a playful dolphin who loved to dance in the waves.',
+    coverImage: IMGS.dolphin, illustration: IMGS.dolphin,
+    author: 'Mostafizur', rating: 4.9, tags: ['Animals', 'Magic'],
+    readTime: '8 min', isNew: true,
+    cardBg: ['#D8EEFF', '#B8DAFF'], accentColor: C.blue,
+    fullContent: `Daisy was a playful dolphin who loved to dance in the waves. While other dolphins raced and leaped, Daisy twirled and spun, creating beautiful water spirals. One day, a shy sea turtle named Tilly watched from afar, too nervous to join the others.\n\nNoticing Tilly, Daisy swam over and invited her to dance. At first, Tilly was hesitant, but Daisy's cheerful flips and spins made her giggle. Soon, Tilly was swaying alongside her new friend as creatures gathered to watch.\n\nFrom that day on, Daisy and Tilly danced together every morning, showing the ocean that friendship can turn even the shiest heart into a dancer.`,
+    chapters: ['The Dancing Wave', 'Tilly Watches', 'First Steps', 'Friends Forever'],
   },
   '2': {
-    id: '2',
-    title: 'Forest Run',
-    description: 'A chase through mist and whispering trees.',
-    coverImage: 'https://placekitten.com/801/1200',
-    author: 'Darcki',
-    rating: 4.6,
-    tags: ['Adventure', 'Thriller'],
-    readTime: '8 min',
-    isNew: false,
-    fullContent: `The mist clung to Marcus's legs like ghostly fingers as he ran through the ancient forest. Behind him, he could hear the steady rhythm of pursuit—footsteps that matched his own, breath that echoed his ragged gasps.
-
-Three hours ago, he had been a simple photographer documenting rare birds. Now he was running for his life through a forest that seemed to shift and change with each desperate stride.
-
-It had started with a photograph. Through his telephoto lens, he had captured something that shouldn't exist—figures moving between the trees with inhuman grace, their faces obscured by shadow and mist. The moment the shutter clicked, they had turned toward him with eyes that glowed like amber in the filtered sunlight.
-
-The chase began immediately. No words, no warnings—just the sudden, terrifying knowledge that he had seen something forbidden.
-
-Now, as twilight painted the forest in shades of purple and gold, Marcus could feel his strength waning. The trees seemed to whisper secrets he couldn't understand, their branches reaching out like ancient arms trying to slow his escape.
-
-But then he saw it—a break in the canopy ahead, the warm glow of civilization beyond the tree line. With his last burst of energy, he crashed through the underbrush and stumbled onto a familiar hiking trail.
-
-Behind him, the forest fell silent. When he turned to look back, the mist had thickened into an impenetrable wall. Whatever had been chasing him had vanished, leaving only the camera around his neck and the memory of those glowing eyes.
-
-It wasn't until he reached his car that he discovered the most chilling truth of all—when he checked his camera, every photograph from that day had been erased except one. A single image of himself, running through the mist, with those same amber eyes glowing in the reflection of his camera lens.`,
-    chapters: [
-      'The Photographer',
-      'Forbidden Sight',
-      'The Chase Begins',
-      'Whispers in the Mist',
-      'Race to Freedom',
-      'The Truth Revealed'
-    ],
+    id: '2', title: 'Leo the Lost Lion Cub',
+    description: 'Leo wanders far from home and finds that family is everywhere.',
+    coverImage: IMGS.lion, illustration: IMGS.lion,
+    author: 'Darcki M.', rating: 4.6, tags: ['Animals', 'Calming'],
+    readTime: '10 min', isNew: false,
+    cardBg: ['#FFF3D0', '#FFE4A0'], accentColor: C.yellow,
+    fullContent: `Leo was the bravest lion cub in the savannah, or so he liked to think. One golden afternoon, chasing a butterfly, he strayed further than he had ever gone before.\n\nAs the sun dipped low, the grass looked the same in every direction. Leo sat and let out a soft roar—too small to echo. A family of meerkats popped up nearby, then a wise old elephant lumbered over.\n\nWhen Leo finally found his pride the next morning, he realised that the savannah was full of family he had never met.`,
+    chapters: ['The Butterfly Chase', 'Lost in the Grass', 'New Friends', 'Coming Home'],
+  },
+  '3': {
+    id: '3', title: 'Daisy the Dancing Dolphin',
+    description: 'Daisy was a playful dolphin who loved to dance in the waves.',
+    coverImage: IMGS.dolphin, illustration: IMGS.dolphin,
+    author: 'Neo Stark', rating: 4.9, tags: ['Animals', 'Magic'],
+    readTime: '8 min', isNew: true,
+    cardBg: ['#D8EEFF', '#B8DAFF'], accentColor: C.blue,
+    fullContent: `Daisy was a playful dolphin who loved to dance in the waves. See story 1 for full content.`,
+    chapters: ['The Dancing Wave', 'Tilly Watches', 'First Steps', 'Friends Forever'],
+  },
+  '4': {
+    id: '4', title: 'The Moon Rabbit',
+    description: 'Under the full moon, a rabbit weaves tales that light up the night sky.',
+    coverImage: IMGS.moon, illustration: IMGS.moon,
+    author: 'Marina Vale', rating: 4.7, tags: ['Magic', 'Calming'],
+    readTime: '12 min', isNew: false,
+    cardBg: ['#E8DEFF', '#D0C0FF'], accentColor: C.purple,
+    fullContent: `High above the world, perched on the silver face of the moon, lived a small white rabbit named Lumi. Every night, while the world slept, Lumi would weave stories from moonbeams and stardust, sending them drifting down as dreams.\n\nChildren everywhere woke with adventures in their hearts—dragons they had tamed, oceans they had crossed. They never knew where the dreams came from.\n\nOne child, Yuki, stayed awake long enough to catch a moonbeam with her hand. In its glow she saw Lumi waving, and smiled.`,
+    chapters: ['Lumi on the Moon', 'Weaving Dreams', 'Yuki Stays Awake', 'The Silver Gift'],
   },
 };
+
+function ProgressBar({ color }: { color: string }) {
+  const prog = useRef(new Animated.Value(0.32)).current;
+  return (
+    <View style={D.progTrack}>
+      <Animated.View style={[D.progFill, {
+        backgroundColor: color,
+        width: prog.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
+      }]} />
+      <Animated.View style={[D.progThumb, {
+        backgroundColor: color,
+        left: prog.interpolate({ inputRange: [0, 1], outputRange: ['0%', '95%'] }),
+      }]} />
+    </View>
+  );
+}
+
+function ChapterRow({ idx, title, color }: { idx: number; title: string; color: string }) {
+  return (
+    <TouchableOpacity style={D.chRow} activeOpacity={0.82}>
+      <View style={[D.chNum, { backgroundColor: color + '20' }]}>
+        <Text style={[D.chNumTxt, { color }]}>{idx + 1}</Text>
+      </View>
+      <Text style={D.chTitle}>{title}</Text>
+      <Icon name="chevron-right" size={20} color={C.textLight} />
+    </TouchableOpacity>
+  );
+}
+
+function RelatedCard({ item }: { item: FullStory }) {
+  return (
+    <TouchableOpacity style={[D.relCard, { backgroundColor: item.cardBg[0] }]} activeOpacity={0.88}>
+      <Image source={{ uri: item.illustration }} style={D.relImg} resizeMode="cover" />
+      <LinearGradient colors={['transparent', 'rgba(0,0,0,0.52)']} style={D.relGrad}>
+        <Text style={D.relTitle} numberOfLines={2}>{item.title}</Text>
+        <Text style={D.relAuthor}>{item.author}</Text>
+      </LinearGradient>
+    </TouchableOpacity>
+  );
+}
 
 export default function StoryDetailScreen() {
   const route = useRoute<Route>();
   const navigation = useNavigation();
   const { storyId } = route.params;
-  const [isBookmarked, setIsBookmarked] = useState(false);
-  const [isLiked, setIsLiked] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
+  const [liked, setLiked] = useState(false);
+  const [playing, setPlaying] = useState(false);
   const scrollY = useRef(new Animated.Value(0)).current;
 
-  const story = mockStories[storyId];
+  const story = mockStories[storyId] ?? mockStories['1'];
+  const ac = story.accentColor;
 
-  if (!story) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.errorText}>Story not found</Text>
-      </View>
-    );
-  }
-
-  const headerOpacity = scrollY.interpolate({
-    inputRange: [0, 200],
-    outputRange: [0, 1],
-    extrapolate: 'clamp',
-  });
-
-  const imageScale = scrollY.interpolate({
-    inputRange: [-100, 0, 100],
-    outputRange: [1.2, 1, 0.8],
-    extrapolate: 'clamp',
-  });
-
-  const imageOpacity = scrollY.interpolate({
-    inputRange: [0, 300],
-    outputRange: [1, 0.3],
-    extrapolate: 'clamp',
-  });
-
-  const handleShare = async () => {
-    try {
-      await Share.share({
-        message: `Check out "${story.title}" by ${story.author} - ${story.description}`,
-        title: story.title,
-      });
-    } catch (error) {
-      console.log('Error sharing:', error);
-    }
-  };
-
-  const handleScroll = Animated.event(
-    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-    { useNativeDriver: false }
-  );
+  const headerOp = scrollY.interpolate({ inputRange: [0, 220], outputRange: [0, 1], extrapolate: 'clamp' });
+  const imgScale = scrollY.interpolate({ inputRange: [-80, 0, 120], outputRange: [1.14, 1, 0.9], extrapolate: 'clamp' });
+  const imgOp    = scrollY.interpolate({ inputRange: [0, 260], outputRange: [1, 0.38], extrapolate: 'clamp' });
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" translucent />
-      
-      {/* Animated Header */}
-      <Animated.View style={[styles.header, { opacity: headerOpacity }]}>
-        <BlurView intensity={20} style={StyleSheet.absoluteFillObject} />
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <Icon name="arrow-left" size={24} color="#5D4E37" />
+    <View style={D.container}>
+      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+
+      {/* Animated sticky title bar */}
+      <Animated.View style={[D.topBar, { opacity: headerOp }]}>
+        <BlurView intensity={55} tint="light" style={StyleSheet.absoluteFillObject} />
+        <TouchableOpacity style={D.iconCircle} onPress={() => navigation.goBack()}>
+          <Icon name="arrow-left" size={22} color={C.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle} numberOfLines={1}>{story.title}</Text>
-        <TouchableOpacity style={styles.headerAction} onPress={handleShare}>
-          <Icon name="share-variant" size={24} color="#5D4E37" />
+        <Text style={D.topBarTitle} numberOfLines={1}>{story.title}</Text>
+        <TouchableOpacity style={D.iconCircle}>
+          <Icon name="tune-variant" size={22} color={C.text} />
         </TouchableOpacity>
       </Animated.View>
 
+      {/* Always-visible back */}
+      <TouchableOpacity style={D.fixedBack} onPress={() => navigation.goBack()}>
+        <BlurView intensity={45} tint="light" style={StyleSheet.absoluteFillObject} />
+        <Icon name="arrow-left" size={22} color={C.text} />
+      </TouchableOpacity>
+
+      {/* Always-visible tune */}
+      <TouchableOpacity style={D.fixedTune}>
+        <BlurView intensity={45} tint="light" style={StyleSheet.absoluteFillObject} />
+        <Icon name="tune-variant" size={22} color={C.text} />
+      </TouchableOpacity>
+
       <Animated.ScrollView
-        onScroll={handleScroll}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingBottom: 48 }}
       >
-        {/* Hero Image Section */}
-        <Animated.View
-          style={[
-            styles.heroSection,
-            {
-              transform: [{ scale: imageScale }],
-              opacity: imageOpacity,
-            }
-          ]}
-        >
-          <LinearGradient
-            colors={['#F5F5DC', '#FFF8DC', '#FFFAF0']}
-            style={styles.heroImage}
-          >
-            <Icon name="book-open-page-variant" size={80} color="#D2B48C" />
-          </LinearGradient>
-          
-          {/* Floating Action Buttons */}
-          <View style={styles.floatingActions}>
-            <TouchableOpacity
-              style={[styles.actionButton, isBookmarked && styles.activeAction]}
-              onPress={() => setIsBookmarked(!isBookmarked)}
-            >
-              <Icon
-                name={isBookmarked ? "bookmark" : "bookmark-outline"}
-                size={20}
-                color={isBookmarked ? "#CD853F" : "#8B7355"}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionButton, isLiked && styles.activeAction]}
-              onPress={() => setIsLiked(!isLiked)}
-            >
-              <Icon
-                name={isLiked ? "heart" : "heart-outline"}
-                size={20}
-                color={isLiked ? "#FF6B6B" : "#8B7355"}
-              />
-            </TouchableOpacity>
-          </View>
+        {/* Hero */}
+        <Animated.View style={[D.hero, { transform: [{ scale: imgScale }], opacity: imgOp }]}>
+          <Image source={{ uri: story.illustration }} style={D.heroImg} resizeMode="cover" />
+          {/* Sparkle overlays */}
+          <LinearGradient colors={['rgba(0,0,0,0.15)', 'transparent', story.cardBg[0]]} style={D.heroGrad} />
+          <Text style={[D.sparkle, { top: 80, left: 30, fontSize: 18 }]}>✦</Text>
+          <Text style={[D.sparkle, { top: 60, right: 50, fontSize: 14 }]}>✦</Text>
+          <Text style={[D.sparkle, { top: 110, right: 30, fontSize: 22 }]}>✦</Text>
+          <Text style={[D.sparkle, { top: 50, left: 90, fontSize: 12 }]}>✦</Text>
         </Animated.View>
 
-        {/* Content Section */}
-        <View style={styles.contentContainer}>
-          {/* Title & Meta */}
-          <View style={styles.titleSection}>
-            <Text style={styles.title}>{story.title}</Text>
-            <Text style={styles.author}>by {story.author}</Text>
-            <Text style={styles.description}>{story.description}</Text>
+        {/* Main content */}
+        <View style={D.sheet}>
+          {/* Tag pill */}
+          <View style={[D.tagPill, { backgroundColor: ac + '1A' }]}>
+            <Text style={{ fontSize: 16 }}>🦋</Text>
+            <Text style={[D.tagPillTxt, { color: ac }]}>{story.tags?.[0] ?? 'Story'}</Text>
           </View>
 
-          {/* Stats Row */}
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <Icon name="star" size={16} color="#FFD700" />
-              <Text style={styles.statText}>{story.rating}</Text>
-            </View>
-            <View style={styles.statItem}>
-              <Icon name="clock-outline" size={16} color="#8B7355" />
-              <Text style={styles.statText}>{story.readTime}</Text>
-            </View>
-            <View style={styles.statItem}>
-              <Icon name="eye-outline" size={16} color="#8B7355" />
-              <Text style={styles.statText}>1.2k reads</Text>
+          {/* Title */}
+          <Text style={D.title}>{story.title}</Text>
+          <Text style={D.byLine}>by {story.author}</Text>
+
+          {/* Reading box */}
+          <View style={[D.readBox, { backgroundColor: story.cardBg[0] + '55' }]}>
+            <Text style={D.readText}>{story.fullContent}</Text>
+            <LinearGradient colors={['transparent', story.cardBg[0]]} style={D.readFade} pointerEvents="none" />
+            <View style={[D.readingBadge, { borderColor: ac + '50' }]}>
+              <Text style={[D.readingBadgeTxt, { color: ac }]}>Reading</Text>
+              <Icon name="book-open-outline" size={13} color={ac} />
             </View>
           </View>
 
-          {/* Tags */}
-          <View style={styles.tagsContainer}>
-            {story.tags?.map((tag, index) => (
-              <View key={index} style={styles.tag}>
-                <Text style={styles.tagText}>{tag}</Text>
+          {/* Progress */}
+          <View style={D.progRow}>
+            <Text style={D.progTime}>10:00</Text>
+            <View style={{ flex: 1, marginHorizontal: 14 }}>
+              <ProgressBar color={ac} />
+            </View>
+            <Text style={D.progTime}>05:00</Text>
+          </View>
+
+          {/* Controls */}
+          <View style={D.controls}>
+            {[
+              { icon: 'skip-previous', size: 26 },
+              { icon: 'replay-10',     size: 24 },
+              { icon: playing ? 'pause' : 'play', size: 28, big: true, onPress: () => setPlaying(!playing) },
+              { icon: 'fast-forward-10', size: 24 },
+              { icon: 'skip-next',     size: 26 },
+            ].map((btn, i) =>
+              btn.big ? (
+                <TouchableOpacity key={i} style={[D.bigPlayBtn, { backgroundColor: ac, shadowColor: ac }]} onPress={btn.onPress}>
+                  <Icon name={btn.icon as React.ComponentProps<typeof Icon>['name']} size={btn.size} color="white" />
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity key={i} style={D.ctrlBtn} onPress={btn.onPress}>
+                  <Icon name={btn.icon as React.ComponentProps<typeof Icon>['name']} size={btn.size} color={C.textMed} />
+                </TouchableOpacity>
+              )
+            )}
+          </View>
+
+          {/* Divider */}
+          <View style={D.divider} />
+
+          {/* Stats row */}
+          <View style={D.statsRow}>
+            {[
+              { icon: 'star-four-points', val: `${story.rating}`, label: 'Rating',   color: C.yellow },
+              { icon: 'clock-outline',    val: story.readTime,     label: 'Duration', color: ac },
+              { icon: 'eye-outline',      val: '1.2k',             label: 'Reads',    color: C.orange },
+            ].map((s, i) => (
+              <View key={i} style={D.statItem}>
+                <Icon name={s.icon as React.ComponentProps<typeof Icon>['name']} size={20} color={s.color} />
+                <Text style={D.statVal}>{s.val}</Text>
+                <Text style={D.statLbl}>{s.label}</Text>
               </View>
             ))}
           </View>
 
-          {/* Chapters */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Chapters</Text>
-            {story.chapters.map((chapter, index) => (
-              <TouchableOpacity key={index} style={styles.chapterItem}>
-                <View style={styles.chapterNumber}>
-                  <Text style={styles.chapterNumberText}>{index + 1}</Text>
-                </View>
-                <Text style={styles.chapterTitle}>{chapter}</Text>
-                <Icon name="chevron-right" size={20} color="#D2B48C" />
+          {/* Action buttons */}
+          <View style={D.actRow}>
+            {[
+              { icon: bookmarked ? 'bookmark' : 'bookmark-outline', active: bookmarked, activeColor: ac, onPress: () => setBookmarked(v => !v) },
+              { icon: liked ? 'heart' : 'heart-outline',           active: liked,      activeColor: '#FF4560', onPress: () => setLiked(v => !v) },
+              { icon: 'share-variant-outline', active: false, activeColor: ac, onPress: () => Share.share({ message: story.title }) },
+              { icon: 'download-outline',      active: false, activeColor: ac, onPress: () => {} },
+            ].map((btn, i) => (
+              <TouchableOpacity
+                key={i}
+                style={[D.actBtn, btn.active && { backgroundColor: btn.activeColor + '1A', borderColor: btn.activeColor + '60' }]}
+                onPress={btn.onPress}
+              >
+                <Icon name={btn.icon as React.ComponentProps<typeof Icon>['name']} size={22} color={btn.active ? btn.activeColor : C.textMed} />
               </TouchableOpacity>
             ))}
           </View>
 
-          {/* Story Content Preview */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Story Preview</Text>
-            <View style={styles.contentPreview}>
-              <Text style={styles.contentText}>{story.fullContent}</Text>
-            </View>
-          </View>
+          {/* Chapters */}
+          <Text style={D.secHead}>Chapters</Text>
+          {story.chapters.map((ch, i) => <ChapterRow key={i} idx={i} title={ch} color={ac} />)}
 
-          {/* Action Buttons */}
-          <View style={styles.actionButtonsContainer}>
-            <TouchableOpacity style={styles.primaryButton}>
-              <LinearGradient
-                colors={['#D2B48C', '#CD853F']}
-                style={styles.buttonGradient}
-              >
-                <Icon name="play" size={20} color="white" />
-                <Text style={styles.primaryButtonText}>Start Reading</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-            
-            <TouchableOpacity style={styles.secondaryButton}>
-              <Icon name="download" size={20} color="#CD853F" />
-              <Text style={styles.secondaryButtonText}>Download</Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Related Stories */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>More by {story.author}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-              <View style={styles.relatedStoriesContainer}>
-                {[1, 2, 3].map((item) => (
-                  <TouchableOpacity key={item} style={styles.relatedStory}>
-                    <LinearGradient
-                      colors={['#F5F5DC', '#FFF8DC']}
-                      style={styles.relatedStoryImage}
-                    >
-                      <Icon name="book" size={30} color="#D2B48C" />
-                    </LinearGradient>
-                    <Text style={styles.relatedStoryTitle}>Story Title {item}</Text>
-                    <Text style={styles.relatedStoryAuthor}>by {story.author}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </ScrollView>
-          </View>
+          {/* Related */}
+          <Text style={[D.secHead, { marginTop: 28 }]}>More Stories</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingBottom: 4 }}>
+            {Object.values(mockStories)
+              .filter(s => s.id !== storyId)
+              .map(s => <RelatedCard key={s.id} item={s} />)}
+          </ScrollView>
         </View>
       </Animated.ScrollView>
-
-      {/* Fixed Back Button for non-animated header */}
-      <TouchableOpacity
-        style={[styles.fixedBackButton, styles.backButtonContainer]}
-        onPress={() => navigation.goBack()}
-      >
-        <View style={styles.backButtonContainer}>
-          <Icon name="arrow-left" size={24} color="#5D4E37" />
-        </View>
-      </TouchableOpacity>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFF8DC',
+const SAFE = StatusBar.currentHeight || 44;
+
+const D = StyleSheet.create({
+  container: { flex: 1, backgroundColor: C.bg },
+
+  // Fixed overlay buttons
+  fixedBack: {
+    position: 'absolute', top: SAFE + 12, left: 16, zIndex: 100,
+    width: 42, height: 42, borderRadius: 21, overflow: 'hidden',
+    justifyContent: 'center', alignItems: 'center',
+    shadowColor: 'rgba(0,0,0,0.25)', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 1, shadowRadius: 8, elevation: 8,
   },
-  header: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 100,
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    paddingBottom: 16,
+  fixedTune: {
+    position: 'absolute', top: SAFE + 12, right: 16, zIndex: 100,
+    width: 42, height: 42, borderRadius: 21, overflow: 'hidden',
+    justifyContent: 'center', alignItems: 'center',
+    shadowColor: 'rgba(0,0,0,0.25)', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 1, shadowRadius: 8, elevation: 8,
+  },
+
+  // Sticky bar
+  topBar: {
+    position: 'absolute', top: 0, left: 0, right: 0, zIndex: 200,
+    height: SAFE + 56, paddingTop: SAFE,
+    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14,
+    borderBottomWidth: 1, borderBottomColor: 'rgba(200,180,150,0.2)',
+  },
+  iconCircle: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.surface, justifyContent: 'center', alignItems: 'center' },
+  topBarTitle: { flex: 1, fontSize: 16, fontWeight: '800', color: C.text, textAlign: 'center', marginHorizontal: 10, letterSpacing: -0.2 },
+
+  // Hero
+  hero: { height: 360 },
+  heroImg: { ...StyleSheet.absoluteFillObject },
+  heroGrad: { ...StyleSheet.absoluteFillObject },
+  sparkle: { position: 'absolute', color: '#FFD060', fontWeight: '800' },
+
+  // Sheet
+  sheet: {
+    backgroundColor: C.bg,
+    borderTopLeftRadius: 34,
+    borderTopRightRadius: 34,
+    marginTop: -38,
     paddingHorizontal: 20,
-    zIndex: 10,
-    backgroundColor: 'rgba(255, 248, 220, 0.95)',
+    paddingTop: 28,
+    minHeight: height * 0.72,
   },
-  backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    justifyContent: 'center',
-    alignItems: 'center',
+
+  // Tag
+  tagPill: { flexDirection: 'row', alignItems: 'center', gap: 7, alignSelf: 'center', borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, marginBottom: 16 },
+  tagPillTxt: { fontSize: 14, fontWeight: '700', letterSpacing: 0.1 },
+
+  title: { fontSize: 26, fontWeight: '900', color: C.text, textAlign: 'center', letterSpacing: -0.5, lineHeight: 32, marginBottom: 6 },
+  byLine: { fontSize: 14, color: C.textLight, fontWeight: '600', textAlign: 'center', marginBottom: 22 },
+
+  // Reading box
+  readBox: { borderRadius: 22, padding: 18, marginBottom: 20, overflow: 'hidden', minHeight: 180 },
+  readText: { fontSize: 15, lineHeight: 26, color: C.textMed, fontWeight: '400' },
+  readFade: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 70 },
+  readingBadge: {
+    position: 'absolute', bottom: 14, alignSelf: 'center', left: '28%',
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: C.surface, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 7,
+    borderWidth: 1.5,
+    shadowColor: 'rgba(0,0,0,0.10)', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 1, shadowRadius: 8, elevation: 5,
   },
-  headerTitle: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#5D4E37',
-    textAlign: 'center',
-    marginHorizontal: 16,
+  readingBadgeTxt: { fontSize: 13, fontWeight: '700' },
+
+  // Progress
+  progRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
+  progTime: { fontSize: 12, color: C.textLight, fontWeight: '600', minWidth: 38 },
+  progTrack: { height: 6, backgroundColor: 'rgba(180,150,110,0.2)', borderRadius: 3, flex: 1, justifyContent: 'center' },
+  progFill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 3 },
+  progThumb: { position: 'absolute', width: 20, height: 20, borderRadius: 10, top: -7, borderWidth: 3, borderColor: C.surface, shadowColor: 'rgba(0,0,0,0.2)', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 1, shadowRadius: 5, elevation: 6 },
+
+  // Controls
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 24 },
+  ctrlBtn: {
+    width: 50, height: 50, borderRadius: 25, backgroundColor: C.surface,
+    justifyContent: 'center', alignItems: 'center',
+    shadowColor: C.shadow, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.12, shadowRadius: 9, elevation: 4,
   },
-  headerAction: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    justifyContent: 'center',
-    alignItems: 'center',
+  bigPlayBtn: {
+    width: 66, height: 66, borderRadius: 33,
+    justifyContent: 'center', alignItems: 'center',
+    shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.42, shadowRadius: 14, elevation: 12,
   },
-  fixedBackButton: {
-    position: 'absolute',
-    top: StatusBar.currentHeight ? StatusBar.currentHeight + 20 : 50,
-    left: 20,
-    zIndex: 5,
+
+  divider: { height: 1, backgroundColor: 'rgba(180,150,110,0.15)', marginVertical: 22 },
+
+  // Stats
+  statsRow: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: 22 },
+  statItem: { alignItems: 'center', gap: 5 },
+  statVal: { fontSize: 17, fontWeight: '800', color: C.text, letterSpacing: -0.2 },
+  statLbl: { fontSize: 11, color: C.textLight, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.3 },
+
+  // Action btns
+  actRow: { flexDirection: 'row', justifyContent: 'center', gap: 14, marginBottom: 30 },
+  actBtn: {
+    width: 54, height: 54, borderRadius: 27, backgroundColor: C.surface,
+    justifyContent: 'center', alignItems: 'center',
+    borderWidth: 1.5, borderColor: 'rgba(180,150,110,0.18)',
+    shadowColor: C.shadow, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.10, shadowRadius: 9, elevation: 4,
   },
-  backButtonContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#D2B48C',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 5,
+
+  // Chapters
+  secHead: { fontSize: 18, fontWeight: '800', color: C.text, letterSpacing: -0.2, marginBottom: 14 },
+  chRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 14,
+    backgroundColor: C.surface, borderRadius: 16, padding: 14, marginBottom: 10,
+    shadowColor: C.shadow, shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.10, shadowRadius: 10, elevation: 4,
   },
-  heroSection: {
-    height: 400,
-    position: 'relative',
+  chNum: { width: 36, height: 36, borderRadius: 18, justifyContent: 'center', alignItems: 'center' },
+  chNumTxt: { fontSize: 14, fontWeight: '800' },
+  chTitle: { flex: 1, fontSize: 15, fontWeight: '700', color: C.text, letterSpacing: -0.1 },
+
+  // Related
+  relCard: {
+    width: 138, height: 178, borderRadius: 20, overflow: 'hidden',
+    shadowColor: C.shadow, shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.18, shadowRadius: 14, elevation: 8,
   },
-  heroImage: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  floatingActions: {
-    position: 'absolute',
-    right: 20,
-    bottom: 20,
-    gap: 12,
-  },
-  actionButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#D2B48C',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 5,
-  },
-  activeAction: {
-    backgroundColor: '#F5F5DC',
-  },
-  contentContainer: {
-    backgroundColor: '#FFF8DC',
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    marginTop: -30,
-    paddingTop: 30,
-    paddingHorizontal: 20,
-    minHeight: height,
-  },
-  titleSection: {
-    marginBottom: 24,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: '#5D4E37',
-    marginBottom: 8,
-    lineHeight: 34,
-  },
-  author: {
-    fontSize: 16,
-    color: '#CD853F',
-    fontWeight: '600',
-    marginBottom: 12,
-  },
-  description: {
-    fontSize: 16,
-    color: '#8B7355',
-    lineHeight: 24,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    gap: 24,
-    marginBottom: 24,
-  },
-  statItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  statText: {
-    fontSize: 14,
-    color: '#8B7355',
-    fontWeight: '600',
-  },
-  tagsContainer: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 32,
-  },
-  tag: {
-    backgroundColor: '#F5F5DC',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderWidth: 1,
-    borderColor: '#D2B48C',
-  },
-  tagText: {
-    fontSize: 12,
-    color: '#8B7355',
-    fontWeight: '600',
-  },
-  section: {
-    marginBottom: 32,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#5D4E37',
-    marginBottom: 16,
-  },
-  chapterItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 8,
-    shadowColor: '#D2B48C',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  chapterNumber: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#D2B48C',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  chapterNumberText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: 'white',
-  },
-  chapterTitle: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#5D4E37',
-  },
-  contentPreview: {
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: '#D2B48C',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  contentText: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: '#5D4E37',
-    textAlign: 'justify',
-  },
-  actionButtonsContainer: {
-    gap: 12,
-    marginBottom: 32,
-  },
-  primaryButton: {
-    borderRadius: 16,
-    overflow: 'hidden',
-    shadowColor: '#CD853F',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  buttonGradient: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 16,
-    gap: 8,
-  },
-  primaryButtonText: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: 'white',
-  },
-  secondaryButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-    borderRadius: 16,
-    paddingVertical: 16,
-    gap: 8,
-    borderWidth: 2,
-    borderColor: '#D2B48C',
-  },
-  secondaryButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#CD853F',
-  },
-  relatedStoriesContainer: {
-    flexDirection: 'row',
-    gap: 16,
-    paddingHorizontal: 4,
-  },
-  relatedStory: {
-    width: 120,
-    alignItems: 'center',
-  },
-  relatedStoryImage: {
-    width: 120,
-    height: 160,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  relatedStoryTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#5D4E37',
-    textAlign: 'center',
-    marginBottom: 4,
-  },
-  relatedStoryAuthor: {
-    fontSize: 12,
-    color: '#8B7355',
-    textAlign: 'center',
-  },
-  errorText: {
-    fontSize: 18,
-    color: '#5D4E37',
-    textAlign: 'center',
-    marginTop: 100,
-  },
+  relImg: { ...StyleSheet.absoluteFillObject, borderRadius: 20 },
+  relGrad: { ...StyleSheet.absoluteFillObject, justifyContent: 'flex-end', padding: 12, borderRadius: 20 },
+  relTitle: { fontSize: 13, fontWeight: '800', color: 'white', lineHeight: 17, letterSpacing: -0.1, textShadowColor: 'rgba(0,0,0,0.4)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 4 },
+  relAuthor: { fontSize: 11, color: 'rgba(255,255,255,0.78)', fontWeight: '600', marginTop: 3 },
 });

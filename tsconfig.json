@@ -5,7 +5,7 @@
     "allowSyntheticDefaultImports": true,
     "jsx": "react-jsx",
     "target": "esnext",
-    "moduleResolution": "node"
+    "moduleResolution": "bundler"
   },
   "extends": "expo/tsconfig.base"
 }
